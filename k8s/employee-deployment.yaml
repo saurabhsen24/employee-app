@@ -1,0 +1,80 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: employee-app
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: emp
+  template:
+    metadata:
+      labels:
+        app: emp
+    spec:
+      containers:
+        - name: employee-app-container
+          image: employee-app:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          env:
+            - name:  DB_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: employee-db
+                  key:  DB_USERNAME
+            - name:  DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: employee-db
+                  key:  DB_PASSWORD
+            - name:  DB_NAME
+              valueFrom:
+                configMapKeyRef:
+                  name: employee-config
+                  key:  DB_NAME
+            - name:  DB_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: employee-config
+                  key:  DB_HOST
+
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: employee-app
+spec:
+  selector:
+    app: emp
+
+  ports:
+    - port: 80
+      targetPort: 8080
+
+  type: LoadBalancer
+
+---
+
+apiVersion: v1
+kind: Secret
+metadata:
+  name: employee-db
+stringData:
+   DB_USERNAME: root
+   DB_PASSWORD: root123
+type: Opaque
+
+---
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: employee-config
+  labels:
+    app: employee
+data:
+  DB_NAME: employee
+  DB_HOST: mysql-svc
