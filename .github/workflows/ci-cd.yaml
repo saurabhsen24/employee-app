@@ -35,10 +35,14 @@ jobs:
         
         - name: Update deployment image
           run: |
-            sed -i \
-              "s|image: .*|image: ${{ secrets.DOCKERHUB_USERNAME }}/employee-app:latest|" \
+            IMAGE_TAG="master-${GITHUB_SHA::7}"
+            IMAGE="saurabhsen24/employee-app:${IMAGE_TAG}"
+
+            sed -i "s|image: .*|image: ${IMAGE}|" \
               k8s/employee-deployment.yaml
-              
+
+            echo "Updated image: ${IMAGE}"
+
         - name: Push updated Kubernetes manifest
           run: |
             git config user.name "github-actions[bot]"
@@ -46,6 +50,6 @@ jobs:
 
             git add k8s/employee-deployment.yaml
 
-            git commit -m "Update employee-app image to latest" || exit 0
+            git commit -m "Update employee-app image to ${IMAGE_TAG}" || exit 0
 
             git push
