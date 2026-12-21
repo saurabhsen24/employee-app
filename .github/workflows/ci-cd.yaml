@@ -25,18 +25,13 @@ jobs:
             chmod +x mvnw
             ./mvnw clean package -DskipTests
 
-        - name: Login to DockerHub
-          uses: docker/login-action@v4
+        - name: Build and push Docker image
+          uses: mr-smithers-excellent/docker-build-push@v7
           with:
+            image: saurabhsen24/employee-app
+            registry: docker.io
             username: ${{ secrets.DOCKERHUB_USERNAME }}
             password: ${{ secrets.DOCKERHUB_TOKEN }}
-
-        - name: Build and push Docker image
-          uses: docker/build-push-action@v6
-          with:
-            context: .
-            push: true
-            tags: ${{ secrets.DOCKER_USERNAME }}/employee-app:latest
         
         - name: Push updated Kubernetes manifest
           run: |
