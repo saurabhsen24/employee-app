@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: employee-app-container
-          image: employee-app:latest
+          image: saurabhsen24/employee-app:latest
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
