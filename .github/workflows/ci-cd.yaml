@@ -3,7 +3,7 @@ name: "Employee Application CI CD"
 on:
   push:
     branches:
-      - main
+      - master
     paths-ignore:
       - 'k8s/**'
 
